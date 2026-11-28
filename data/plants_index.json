@@ -175,11 +175,6 @@
 "image": "assets/photos/photo-pgeayi.jpg"
 },
 {
-"slug": "geometrizans",
-"name": "Geometrizans",
-"image": null
-},
-{
 "slug": "geometrizans-crested",
 "name": "Geometrizans Crested",
 "image": null
@@ -282,6 +277,11 @@
 {
 "slug": "leptoucalis",
 "name": "Leptoucalis",
+"image": null
+},
+{
+"slug": "leucondendrum-crested",
+"name": "Leucondendrum Crested",
 "image": null
 },
 {
@@ -410,11 +410,6 @@
 "image": null
 },
 {
-"slug": "shawnii-x-potatorum",
-"name": "Shawnii x Potatorum",
-"image": null
-},
-{
 "slug": "small-downsi-variegated",
 "name": "Small Downsi Variegated",
 "image": null
@@ -445,11 +440,6 @@
 "image": null
 },
 {
-"slug": "small-variegated",
-"name": "Small Variegated",
-"image": null
-},
-{
 "slug": "spiralis",
 "name": "Spiralis",
 "image": null
@@ -458,11 +448,6 @@
 "slug": "stenocereus",
 "name": "Stenocereus",
 "image": null
-},
-{
-"slug": "sudanica",
-"name": "Sudanica",
-"image": "assets/photos/photo-sudanica.jpg"
 },
 {
 "slug": "tephrocactus",

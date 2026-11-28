@@ -11,7 +11,7 @@ blue-leaf-variegated,Blue Leaf Variegated,,Plants,20,,In Stock,1,,,,assets/photo
 brandengyi,Brandengyi,Echinocereus,Echinocereus,20,,In Stock,1,,,,
 bridgesii-monstrose,Bridgesii Monstrose,Trichocereus,Trichocereus,20,,In Stock,1,,,"A fast-growing columnar cactus with thick, ribbed, often blue-green stems.",
 buruana,Buruana,Euphorbia,Euphorbia,25,,In Stock,1,,,"A varied group of succulents, from spiny columns to tiny balls, all with milky sap.",assets/photos/photo-buruana.jpg
-cactus-6-pots,"Cactus 6"" pots",,Plants,20,,In Stock,15,,,,
+cactus-6-pots,"Cactus 6"" pots",,Plants,20,,In Stock,14,,,,
 caerulescens,Caerulescens,Euphorbia,Euphorbia,25,,In Stock,1,,,"A varied group of succulents, from spiny columns to tiny balls, all with milky sap.",assets/photos/photo-caerulescens.jpg
 canariensis,Canariensis,Euphorbia,Euphorbia,20,,In Stock,1,,,"A varied group of succulents, from spiny columns to tiny balls, all with milky sap.",
 cereus,Cereus,,Plants,15,,In Stock,1,,,,
@@ -34,7 +34,6 @@ forbesii-ming-thing,Forbesii Ming Thing,Cereus,Cereus,75,,In Stock,1,,,"A tall, 
 forbesii-monstrose,Forbesii Monstrose,Cereus,Cereus,50,,In Stock,1,,,"A tall, upright columnar cactus with ribbed blue-green stems that grows into a sculptural plant.",
 gabriel-x-cordova,Gabriel x Cordova,Trichocereus,Trichocereus,40,,In Stock,2,,,"A fast-growing columnar cactus with thick, ribbed, often blue-green stems.",assets/photos/photo-gabrielxcordova.jpg
 geayi,Geayi,Pachypodium,Pachypodium,20,,In Stock,3,,,"A caudex succulent with a thick, spiny trunk and a crown of leaves, often called the Madagascar palm.",assets/photos/photo-pgeayi.jpg|assets/photos/photo-pgeayi1.jpg
-geometrizans,Geometrizans,Myrtillocactus,Myrtillocactus,25,,In Stock,1,,,"A branching, tree-like columnar cactus with blue-green stems.",
 geometrizans-crested,Geometrizans Crested,Myrtillocactus,Myrtillocactus,80,,In Stock,3,,,"A branching, tree-like columnar cactus with blue-green stems.",
 gepeng,Gepeng,,Plants,30,,In Stock,2,,,,assets/photos/photo-gepeng.jpg
 golden-torch,Golden Torch,Trichocereus,Trichocereus,10,,In Stock,2,,,"A fast-growing columnar cactus with thick, ribbed, often blue-green stems.",
@@ -56,6 +55,7 @@ large-peruvianus,Large Peruvianus,Cereus,Cereus,25,,In Stock,1,,,"A tall, uprigh
 large-semi-glabrata,Large Semi Glabrata,,Plants,12,,In Stock,1,,,,assets/photos/photo-largesemiglabrata.jpg
 large-sweet-celery,Large Sweet Celery,Apium,Apium,15,,In Stock,1,,,,assets/photos/photo-largesweetcelery.jpg
 leptoucalis,Leptoucalis,Cylindropuntia,Cylindropuntia,12,,In Stock,1,,,"A cholla: a desert cactus with jointed, cylindrical stems covered in dense spines.",
+leucondendrum-crested,Leucondendrum Crested,Euphorbia,Euphorbia,12,,In Stock,1,,,"A varied group of succulents, from spiny columns to tiny balls, all with milky sap.",
 little-sweet-celery,Little Sweet Celery,Apium,Apium,12,,In Stock,1,,,,assets/photos/photo-littlesweetcelery.jpg
 lophantha,Lophantha,Agave,Agave,35,,In Stock,3,,,"A rosette succulent with thick, pointed leaves that grows into a bold architectural plant.",
 lophocereus,Lophocereus,Lophocereus,Lophocereus,25,,In Stock,1,,,"A columnar cactus from the desert Southwest and Mexico, known for tall, ribbed stems.",
@@ -71,7 +71,7 @@ noid,Noid,Trichocereus,Trichocereus,35,,In Stock,1,,,"A fast-growing columnar ca
 noid-2,Noid,Trichocereus,Trichocereus,15,,In Stock,1,,,"A fast-growing columnar cactus with thick, ribbed, often blue-green stems.",
 obesum-red-flower,Obesum Red Flower,Adenium,Adenium,15,,In Stock,1,,,"A caudex succulent known as the desert rose, with a swollen base and showy pink-to-red flowers.",
 opuntias,Opuntias,Opuntia,Opuntia,16,,In Stock,12,,,"A prickly pear: a cactus with flat, paddle-shaped pads that blooms in spring or summer.",
-pagoda-hybrid,pagoda Hybrid,Aloe,Aloe,20,,In Stock,2,,,"A rosette succulent with fleshy, often toothed leaves and spikes of tubular flowers.",assets/photos/photo-pagodahybrid.jpg
+pagoda-hybrid,pagoda Hybrid,Aloe,Aloe,20,,In Stock,1,,,"A rosette succulent with fleshy, often toothed leaves and spikes of tubular flowers.",assets/photos/photo-pagodahybrid.jpg
 pilosocereus,Pilosocereus,,Plants,40,,In Stock,1,,,,
 polaskia,Polaskia,Polaskia,Polaskia,25,,In Stock,1,,,"A columnar cactus from Mexico with branching, ribbed stems.",
 pringlei,Pringlei,Ferocactus,Ferocactus,50,,In Stock,1,,,"A sturdy barrel cactus with heavy ribs and thick, often hooked spines.",
@@ -81,17 +81,14 @@ salglione,Salglione,Gymnocalycium,Gymnocalycium,150,,In Stock,1,,,"A compact, ro
 saxx-x-althea,Saxx x Althea,Trichocereus,Trichocereus,40,,In Stock,4,,,"A fast-growing columnar cactus with thick, ribbed, often blue-green stems.",assets/photos/photo-althea.jpg
 schidigera-variegated,Schidigera Variegated,Agave,Agave,20,,In Stock,1,,,"A rosette succulent with thick, pointed leaves that grows into a bold architectural plant.",
 schottii,Schottii,Lophocereus,Lophocereus,15,,In Stock,1,,,"A columnar cactus from the desert Southwest and Mexico, known for tall, ribbed stems.",
-shawnii-x-potatorum,Shawnii x Potatorum,Agave,Agave,35,,In Stock,1,,,"A rosette succulent with thick, pointed leaves that grows into a bold architectural plant.",
 small-downsi-variegated,Small Downsi Variegated,Sansevieria,Sansevieria,50,,In Stock,1,,,"A tough, upright succulent with stiff, sword-shaped leaves.",
 small-forbesii,Small Forbesii,Cereus,Cereus,15,,In Stock,1,,,"A tall, upright columnar cactus with ribbed blue-green stems that grows into a sculptural plant.",
 small-geminispina,Small Geminispina,Mammillaria,Mammillaria,30,,In Stock,1,,,"A small, clustering cactus covered in neat rows of tubercles and spines, often ringed with tiny flowers.",
 small-melanocentra,Small Melanocentra,Mammillaria,Mammillaria,15,,In Stock,1,,,"A small, clustering cactus covered in neat rows of tubercles and spines, often ringed with tiny flowers.",
 small-semi-glabrata,Small Semi Glabrata,,Plants,12,,In Stock,1,,,,
 small-trichocereus,Small Trichocereus,,Plants,15,,In Stock,2,,,,
-small-variegated,Small Variegated,Opuntia,Opuntia,16,,In Stock,1,,,"A prickly pear: a cactus with flat, paddle-shaped pads that blooms in spring or summer.",
 spiralis,Spiralis,Cereus,Cereus,25,,In Stock,1,,,"A tall, upright columnar cactus with ribbed blue-green stems that grows into a sculptural plant.",
 stenocereus,Stenocereus,Stenocereus,Stenocereus,35,,In Stock,1,,,"A columnar cactus from the Americas with thick, ribbed stems.",
-sudanica,Sudanica,Euphorbia,Euphorbia,20,,In Stock,1,,,"A varied group of succulents, from spiny columns to tiny balls, all with milky sap.",assets/photos/photo-sudanica.jpg
 tephrocactus,Tephrocactus,Tephrocactus,Tephrocactus,15,,In Stock,1,,,"A small cactus made of jointed, rounded segments, often with papery spines.",
 tetragonus,Tetragonus,Acanthocereus,Acanthocereus,30,,In Stock,2,,,"A sprawling, branching columnar cactus with ribbed stems and sharp spines. Tough and fast growing.",
 tom-juul-giant,Tom Juul Giant,Trichocereus,Trichocereus,40,,In Stock,2,,,"A fast-growing columnar cactus with thick, ribbed, often blue-green stems.",assets/photos/photo-tomjuulgiant.jpg
