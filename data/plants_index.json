@@ -130,11 +130,6 @@
 "image": null
 },
 {
-"slug": "downsi-variegated",
-"name": "Downsi Variegated",
-"image": "assets/photos/photo-downsivrg.jpg"
-},
-{
 "slug": "echinus",
 "name": "Echinus",
 "image": "assets/photos/photo-echinus.jpg"
@@ -270,11 +265,6 @@
 "image": "assets/photos/photo-largesemiglabrata.jpg"
 },
 {
-"slug": "large-sweet-celery",
-"name": "Large Sweet Celery",
-"image": "assets/photos/photo-largesweetcelery.jpg"
-},
-{
 "slug": "leptoucalis",
 "name": "Leptoucalis",
 "image": null
@@ -283,11 +273,6 @@
 "slug": "leucondendrum-crested",
 "name": "Leucondendrum Crested",
 "image": null
-},
-{
-"slug": "little-sweet-celery",
-"name": "Little Sweet Celery",
-"image": "assets/photos/photo-littlesweetcelery.jpg"
 },
 {
 "slug": "lophantha",
@@ -407,11 +392,6 @@
 {
 "slug": "schottii",
 "name": "Schottii",
-"image": null
-},
-{
-"slug": "small-downsi-variegated",
-"name": "Small Downsi Variegated",
 "image": null
 },
 {
