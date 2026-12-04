@@ -270,6 +270,16 @@
 "image": null
 },
 {
+"slug": "leucocephalus",
+"name": "Leucocephalus",
+"image": null
+},
+{
+"slug": "leucocephalus-free",
+"name": "Leucocephalus FREE",
+"image": null
+},
+{
 "slug": "leucondendrum-crested",
 "name": "Leucondendrum Crested",
 "image": null
@@ -345,6 +355,16 @@
 "image": null
 },
 {
+"slug": "pachycladus",
+"name": "Pachycladus",
+"image": null
+},
+{
+"slug": "pachycladus-free",
+"name": "Pachycladus FREE",
+"image": null
+},
+{
 "slug": "pagoda-hybrid",
 "name": "pagoda Hybrid",
 "image": "assets/photos/photo-pagodahybrid.jpg"
@@ -373,6 +393,16 @@
 "slug": "retusa-variegated",
 "name": "Retusa Variegated",
 "image": "assets/photos/photo-retusa.jpg"
+},
+{
+"slug": "royenii",
+"name": "Royenii",
+"image": null
+},
+{
+"slug": "royenii-free",
+"name": "Royenii Free",
+"image": null
 },
 {
 "slug": "salglione",
@@ -457,6 +487,26 @@
 {
 "slug": "victoriae-reginae-prm",
 "name": "Victoriae-Reginae PRM",
+"image": null
+},
+{
+"slug": "viridis",
+"name": "Viridis",
+"image": null
+},
+{
+"slug": "viridis-free",
+"name": "Viridis FREE",
+"image": null
+},
+{
+"slug": "werdermannianus",
+"name": "Werdermannianus",
+"image": null
+},
+{
+"slug": "werdermannianus-free",
+"name": "Werdermannianus FREE",
 "image": null
 },
 {
