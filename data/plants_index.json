@@ -135,6 +135,11 @@
 "image": "assets/photos/photo-echinus.jpg"
 },
 {
+"slug": "erinacea",
+"name": "Erinacea",
+"image": null
+},
+{
 "slug": "erlangeris",
 "name": "Erlangeris",
 "image": null
@@ -182,6 +187,11 @@
 {
 "slug": "golden-torch",
 "name": "Golden Torch",
+"image": null
+},
+{
+"slug": "gracilis",
+"name": "Gracilis",
 "image": null
 },
 {
