@@ -20,6 +20,11 @@
 "image": null
 },
 {
+"slug": "andaman",
+"name": "Andaman",
+"image": null
+},
+{
 "slug": "arboricola",
 "name": "Arboricola",
 "image": "assets/photos/photo-arboricola1.jpg"
@@ -290,11 +295,6 @@
 "image": null
 },
 {
-"slug": "leucondendrum-crested",
-"name": "Leucondendrum Crested",
-"image": null
-},
-{
 "slug": "lophantha",
 "name": "Lophantha",
 "image": null
@@ -403,6 +403,11 @@
 "slug": "retusa-variegated",
 "name": "Retusa Variegated",
 "image": "assets/photos/photo-retusa.jpg"
+},
+{
+"slug": "robusta-dwarf-yellow-variegated",
+"name": "Robusta Dwarf Yellow Variegated",
+"image": null
 },
 {
 "slug": "royenii",
