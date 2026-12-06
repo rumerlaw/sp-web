@@ -1,7 +1,6 @@
 {
  "plants": {
   "adelina": "2026-01-01",
-  "albuca-bracteata": "2026-11-19",
   "aloes": "2026-01-01",
   "althea-x-nfa": "2026-01-01",
   "andaman": "2026-12-05",
@@ -10,6 +9,7 @@
   "beauty-sensation-variegated": "2026-01-01",
   "black-mamba": "2026-01-01",
   "blue-leaf-variegated": "2026-01-01",
+  "bracteata": "2026-12-06",
   "brandengyi": "2026-11-26",
   "bridgesii-monstrose": "2026-11-26",
   "buruana": "2026-01-01",
@@ -22,7 +22,6 @@
   "chararoi": "2026-11-20",
   "chollas": "2026-01-01",
   "chollas-campii": "2026-01-01",
-  "cochemiea-thurberii": "2026-11-26",
   "compressa": "2026-01-01",
   "cordova-x-personi": "2026-01-01",
   "decaryi-x-milli": "2026-01-01",
@@ -96,6 +95,7 @@
   "stenocereus": "2026-01-01",
   "tephrocactus": "2026-01-01",
   "tetragonus": "2026-01-01",
+  "thurberii": "2026-12-06",
   "tom-juul-giant": "2026-01-01",
   "trich-stenocereus": "2026-01-01",
   "verbenita": "2026-01-01",
