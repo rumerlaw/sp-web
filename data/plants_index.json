@@ -205,6 +205,11 @@
 "image": null
 },
 {
+"slug": "lactea-grey-ghost",
+"name": "Lactea Grey Ghost",
+"image": null
+},
+{
 "slug": "milli-jerry-s-choice",
 "name": "Milli Jerry'S Choice",
 "image": null
@@ -218,11 +223,6 @@
 "slug": "gepeng",
 "name": "Gepeng",
 "image": "assets/photos/photo-gepeng.jpg"
-},
-{
-"slug": "grey-ghost",
-"name": "Grey Ghost",
-"image": "assets/photos/photo-greyghost.jpg"
 },
 {
 "slug": "salglione",
