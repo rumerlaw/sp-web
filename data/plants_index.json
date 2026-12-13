@@ -165,6 +165,11 @@
 "image": null
 },
 {
+"slug": "antiquorum",
+"name": "Antiquorum",
+"image": null
+},
+{
 "slug": "barnadii",
 "name": "Barnadii",
 "image": "assets/photos/photo-barnardii.jpg"
@@ -210,6 +215,11 @@
 "image": null
 },
 {
+"slug": "loricata",
+"name": "Loricata",
+"image": null
+},
+{
 "slug": "milli-jerry-s-choice",
 "name": "Milli Jerry'S Choice",
 "image": null
@@ -220,9 +230,9 @@
 "image": null
 },
 {
-"slug": "gepeng",
-"name": "Gepeng",
-"image": "assets/photos/photo-gepeng.jpg"
+"slug": "petiolaris",
+"name": "Petiolaris",
+"image": "assets/photos/photo-petiolaris.jpg"
 },
 {
 "slug": "salglione",
@@ -265,11 +275,6 @@
 "image": null
 },
 {
-"slug": "large-semi-glabrata",
-"name": "Large Semi Glabrata",
-"image": "assets/photos/photo-largesemiglabrata.jpg"
-},
-{
 "slug": "lophocereus",
 "name": "Lophocereus",
 "image": null
@@ -297,11 +302,6 @@
 {
 "slug": "medium-each",
 "name": "Medium Each",
-"image": null
-},
-{
-"slug": "melti-x-tbam",
-"name": "Melti x Tbam",
 "image": null
 },
 {
@@ -395,8 +395,23 @@
 "image": null
 },
 {
+"slug": "pseudobombax",
+"name": "Pseudobombax",
+"image": null
+},
+{
 "slug": "andaman",
 "name": "Andaman",
+"image": null
+},
+{
+"slug": "gepeng",
+"name": "Gepeng",
+"image": "assets/photos/photo-gepeng.jpg"
+},
+{
+"slug": "mansoniana-variegated",
+"name": "Mansoniana Variegated",
 "image": null
 },
 {
@@ -435,11 +450,6 @@
 "image": null
 },
 {
-"slug": "tephrocactus",
-"name": "Tephrocactus",
-"image": null
-},
-{
 "slug": "althea-x-nfa",
 "name": "Althea x Nfa",
 "image": null
@@ -448,11 +458,6 @@
 "slug": "arboricola",
 "name": "Arboricola",
 "image": "assets/photos/photo-arboricola1.jpg"
-},
-{
-"slug": "bridgesii-monstrose",
-"name": "Bridgesii Monstrose",
-"image": null
 },
 {
 "slug": "chacha",
@@ -490,17 +495,7 @@
 "image": null
 },
 {
-"slug": "kesey",
-"name": "Kesey",
-"image": "assets/photos/photo-kesey.jpg"
-},
-{
 "slug": "noid",
-"name": "Noid",
-"image": null
-},
-{
-"slug": "noid-2",
 "name": "Noid",
 "image": null
 },
