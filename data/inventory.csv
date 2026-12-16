@@ -29,6 +29,7 @@ chollas,Chollas,Cylindropuntia,Cylindropuntia,24,,In Stock,1,,,"A cholla: a dese
 chollas-campii,Chollas campii,Cylindropuntia,Cylindropuntia,20,,In Stock,2,,,"A cholla: a desert cactus with jointed, cylindrical stems covered in dense spines.",
 leptoucalis,Leptoucalis,Cylindropuntia,Cylindropuntia,12,,In Stock,1,,,"A cholla: a desert cactus with jointed, cylindrical stems covered in dense spines.",
 juttae-3-5-inch,Juttae 3.5 Inch,Cyphostemma,Cyphostemma,20,,In Stock,2,,,"A caudex succulent with a thick, swollen trunk and fleshy leaves.",
+elephantides,Elephantides,Dioscorea,Dioscorea,10,,In Stock,4,,,"A caudiciform vine grown for its large, textured, tortoise-shell-like base.",
 horizonthalonius,Horizonthalonius,Echinocactus,Echinocactus,40,,In Stock,4,,,"A round, heavily ribbed barrel cactus with strong spines that grows slowly into a large plant.",
 brandengyi,Brandengyi,Echinocereus,Echinocereus,20,,In Stock,1,,,,
 chamaecereus,Chamaecereus,Echinopsis,Echinopsis,10,,In Stock,2,,,"A globe-to-columnar cactus known for large, showy flowers that bloom for a single day.",
@@ -46,7 +47,13 @@ loricata,Loricata,Euphorbia,Euphorbia,12,,In Stock,1,,,"A varied group of succul
 milli-jerry-s-choice,Milli Jerry'S Choice,Euphorbia,Euphorbia,40,,In Stock,1,,,"A varied group of succulents, from spiny columns to tiny balls, all with milky sap.",
 pringlei,Pringlei,Ferocactus,Ferocactus,50,,In Stock,1,,,"A sturdy barrel cactus with heavy ribs and thick, often hooked spines.",
 petiolaris,Petiolaris,Ficus,Ficus,30,,In Stock,5,,,"A fig tree grown as a caudex plant, with a swollen trunk and glossy leaves.",assets/photos/photo-petiolaris.jpg
+edulis,Edulis,Fockea,Fockea,30,,In Stock,3,,,,
+little-warty,Little Warty,Gasteria,Gasteria,30,,In Stock,3,,,"A low, tongue-leaved succulent with thick, patterned leaves.",
 salglione,Salglione,Gymnocalycium,Gymnocalycium,150,,In Stock,1,,,"A compact, rounded cactus that blooms readily with smooth-petaled flowers.",
+cooperi-v-cooperi,Cooperi V. Cooperi,Haworthia,Haworthia,15,,In Stock,5,,,"A small rosette succulent with thick, often striped or translucent leaves.",
+cooperi-v-truncata,Cooperi V. Truncata,Haworthia,Haworthia,15,,In Stock,5,,,"A small rosette succulent with thick, often striped or translucent leaves.",
+emelyae-v-major,Emelyae V. Major,Haworthia,Haworthia,15,,In Stock,5,,,"A small rosette succulent with thick, often striped or translucent leaves.",
+fat-albert,Fat Albert,Haworthia,Haworthia,15,,In Stock,5,,,"A small rosette succulent with thick, often striped or translucent leaves.",
 magnifica-variegated,Magnifica Variegated,Haworthia,Haworthia,18,,In Stock,1,,,"A small rosette succulent with thick, often striped or translucent leaves.",
 retusa-variegated,Retusa Variegated,Haworthia,Haworthia,15,,In Stock,1,,,"A small rosette succulent with thick, often striped or translucent leaves.",assets/photos/photo-retusa.jpg|assets/photos/photo-retusavrg.jpg
 zebra,Zebra,Haworthia,Haworthia,10,,In Stock,1,,,"A small rosette succulent with thick, often striped or translucent leaves.",assets/photos/photo-zebra.jpg
@@ -54,6 +61,7 @@ large-obesum,Large Obesum,Adenium,Adenium,80,,In Stock,1,,,"A caudex succulent k
 large-peruvianus,Large Peruvianus,Cereus,Cereus,25,,In Stock,1,,,"A tall, upright columnar cactus with ribbed blue-green stems that grows into a sculptural plant.",
 large-geminispina,Large Geminispina,Mammillaria,Mammillaria,40,,In Stock,2,,,"A small, clustering cactus covered in neat rows of tubercles and spines, often ringed with tiny flowers.",
 large-opuntias,Large Opuntias,Opuntia,Opuntia,24,,In Stock,3,,,"A prickly pear: a cactus with flat, paddle-shaped pads that blooms in spring or summer.",
+socialis-miner,Socialis Miner,Ledebouria,Ledebouria,12,,In Stock,3,,,,
 lophocereus,Lophocereus,Lophocereus,Lophocereus,25,,In Stock,1,,,"A columnar cactus from the desert Southwest and Mexico, known for tall, ribbed stems.",
 schottii,Schottii,Lophocereus,Lophocereus,15,,In Stock,1,,,"A columnar cactus from the desert Southwest and Mexico, known for tall, ribbed stems.",
 compressa,Compressa,Mammillaria,Mammillaria,65,,In Stock,1,,,"A small, clustering cactus covered in neat rows of tubercles and spines, often ringed with tiny flowers.",

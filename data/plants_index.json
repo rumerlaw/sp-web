@@ -150,6 +150,11 @@
 "image": null
 },
 {
+"slug": "elephantides",
+"name": "Elephantides",
+"image": null
+},
+{
 "slug": "horizonthalonius",
 "name": "Horizonthalonius",
 "image": null
@@ -235,8 +240,38 @@
 "image": "assets/photos/photo-petiolaris.jpg"
 },
 {
+"slug": "edulis",
+"name": "Edulis",
+"image": null
+},
+{
+"slug": "little-warty",
+"name": "Little Warty",
+"image": null
+},
+{
 "slug": "salglione",
 "name": "Salglione",
+"image": null
+},
+{
+"slug": "cooperi-v-cooperi",
+"name": "Cooperi V. Cooperi",
+"image": null
+},
+{
+"slug": "cooperi-v-truncata",
+"name": "Cooperi V. Truncata",
+"image": null
+},
+{
+"slug": "emelyae-v-major",
+"name": "Emelyae V. Major",
+"image": null
+},
+{
+"slug": "fat-albert",
+"name": "Fat Albert",
 "image": null
 },
 {
@@ -272,6 +307,11 @@
 {
 "slug": "large-opuntias",
 "name": "Large Opuntias",
+"image": null
+},
+{
+"slug": "socialis-miner",
+"name": "Socialis Miner",
 "image": null
 },
 {
