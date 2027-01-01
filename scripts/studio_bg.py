@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put a plant photo on a smooth, warm-white studio background.
+"""Put a plant photo on a smooth, warm-white studio background (no shadow).
 
 The plant (and its pot) keep their ORIGINAL pixels: only what is around them is replaced.
 The background-removal model runs here, on the GitHub build machine. Nothing is sent anywhere.
@@ -67,11 +67,6 @@ def studio(im):
     out = _background(W, H)
     x, y = (W - bw) // 2, int(H * 0.90) - bh
     y = max(int(H * 0.04), y)
-    # soft shadow on the "floor" under the plant
-    sh = Image.new("L", (W, H), 0)
-    fy = y + bh
-    ImageDraw.Draw(sh).ellipse([x + bw * 0.12, fy - bh * 0.035, x + bw * 0.88, fy + bh * 0.035], fill=95)
-    out = Image.composite(Image.new("RGB", (W, H), (150, 135, 118)), out, sh.filter(ImageFilter.GaussianBlur(max(4, bw * 0.045))))
     out.paste(plant, (x, y), pmask)
     return out
 
