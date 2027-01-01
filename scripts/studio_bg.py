@@ -52,10 +52,10 @@ def _tag_model():
     global _clipseg
     if _clipseg is None:
         try:
-            import torch, transformers  # noqa
+            import torch, transformers, cv2  # noqa
         except ImportError:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch==2.5.1", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True, timeout=900)
-            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==4.46.3"], check=True, timeout=900)
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==4.46.3", "opencv-python-headless==4.10.0.84"], check=True, timeout=900)
         from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation
         name = "CIDAS/clipseg-rd64-refined"
         _clipseg = (CLIPSegProcessor.from_pretrained(name), CLIPSegForImageSegmentation.from_pretrained(name).eval())
