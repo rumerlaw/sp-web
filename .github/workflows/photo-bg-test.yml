@@ -1,0 +1,38 @@
+name: Photo background test (temporary)
+on:
+  push:
+    branches: [photo-bg-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q Pillow==13.0.0
+      - run: |
+          mkdir out
+          python - <<'PY'
+          import sys, time
+          sys.path.insert(0, "scripts")
+          from PIL import Image
+          import numpy as np, studio_bg
+          for f in ["photo-000003", "photo-000002", "opuntia-microdasys", "photo-gepeng", "photo-zebra"]:
+              t = time.time()
+              im = Image.open(f"assets/photos/{f}.jpg").convert("RGB")
+              r = studio_bg.studio(im)
+              (r or im).save(f"out/{f}.jpg", quality=88)
+              small = im.copy(); small.thumbnail((1600, 1600))
+              tag = studio_bg._find_tag(small, studio_bg._mask(small))
+              print("FILE", f, "tag pixels:", 0 if tag is None else int((tag > 0).sum()), "secs", round(time.time() - t, 1))
+              if tag is not None:
+                  ov = np.asarray(small).copy(); ov[tag > 0] = [255, 0, 255]
+                  Image.fromarray(ov).save(f"out/tag-{f}.jpg", quality=80)
+          PY
+      - run: |
+          git config user.name test; git config user.email test@example.com
+          git checkout -q --orphan photo-bg-out && git rm -rq --cached . && git add out && git commit -qm out && git push -qf origin photo-bg-out

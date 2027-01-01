@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put a plant photo on a smooth, warm grey-beige studio background (no shadow).
+"""Put a plant photo on a smooth, warm grey-beige studio background (with a faint shadow under the pot).
 
 The plant (and its pot) keep their ORIGINAL pixels: only what is around them is replaced.
 The background-removal model runs here, on the GitHub build machine. Nothing is sent anywhere.
@@ -40,39 +40,87 @@ def _background(w, h):
     col += np.random.default_rng(1).normal(0, 0.6, col.shape)         # a whisper of grain so it never bands
     return Image.fromarray(np.clip(col, 0, 255).astype("uint8"), "RGB")
 
+def _mask(small):
+    rembg = _rembg()
+    # soft edges are kept (no hard threshold), so a clear plastic pot stays see-through instead of being cut off
+    mask = rembg.remove(small, session=_session, only_mask=True, post_process_mask=False)
+    return mask if mask.size == small.size else mask.resize(small.size)
+
+_clipseg = None
+def _tag_model():
+    """a small open model that finds things described in words (CLIPSeg); installed only when a new app photo arrives"""
+    global _clipseg
+    if _clipseg is None:
+        try:
+            import torch, transformers  # noqa
+        except ImportError:
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch==2.5.1", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True, timeout=900)
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==4.46.3"], check=True, timeout=900)
+        from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation
+        name = "CIDAS/clipseg-rd64-refined"
+        _clipseg = (CLIPSegProcessor.from_pretrained(name), CLIPSegForImageSegmentation.from_pretrained(name).eval())
+    return _clipseg
+
+def _find_tag(small, mask):
+    """The plant's name tag (the white plastic label stuck in the soil). The word model says roughly where it is;
+    only light, colourless pixels there count, so leaves, spines and the pot are left alone.
+    Returns a 0/255 numpy mask of the tag (a little wider), or None."""
+    import numpy as np, torch
+    from scipy import ndimage
+    proc, model = _tag_model()
+    prompts = ["a white plastic plant label tag", "a plant name tag stuck in soil"]
+    with torch.no_grad():
+        inp = proc(text=prompts, images=[small] * len(prompts), padding=True, return_tensors="pt")
+        prob = torch.sigmoid(model(**inp).logits).max(dim=0).values.numpy()
+    prob = np.asarray(Image.fromarray((prob * 255).astype("uint8")).resize(small.size, Image.BILINEAR)) / 255.0
+    where = prob > 0.35
+    if not where.any(): return None
+    a = np.asarray(small).astype(float) / 255.0
+    mx, mn = a.max(axis=2), a.min(axis=2); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    subj = np.asarray(mask) > 64
+    light = (mx > 0.5) & (sat < 0.4) & ndimage.binary_dilation(where, iterations=6) & ndimage.binary_dilation(subj, iterations=4)
+    light = ndimage.binary_fill_holes(ndimage.binary_closing(light, iterations=3))   # the printed name on the tag too
+    lab, n = ndimage.label(light)
+    if n == 0: return None
+    out = np.zeros(light.shape, bool); area_s = max(1, subj.sum())
+    for k, sl in enumerate(ndimage.find_objects(lab), start=1):
+        comp = lab[sl] == k
+        if comp.sum() < 0.0015 * area_s: continue
+        if (where[sl] & comp).sum() < 0.3 * comp.sum(): continue     # mostly inside what the model called a tag
+        out[sl] |= comp
+    if not out.any() or out.sum() > 0.12 * area_s: return None       # nothing, or far too much: leave the photo alone
+    return (ndimage.binary_dilation(out, iterations=4) * 255).astype("uint8")
+
 def studio(im):
     """im: a PIL image. Returns a new RGB image on the studio background, or None to keep the original."""
+    import numpy as np
+    from scipy import ndimage
     im = ImageOps.exif_transpose(im).convert("RGB")
     small = im.copy(); small.thumbnail((1600, 1600))
-    rembg = _rembg()
-    mask = rembg.remove(small, session=_session, only_mask=True, post_process_mask=True)
-    if mask.size != small.size: mask = mask.resize(small.size)
+    mask = _mask(small)
     hist = mask.histogram(); cover = sum(hist[128:]) / float(small.width * small.height)
     if cover < 0.02 or cover > 0.92: return None                      # found nothing sensible: keep the photo as it was
     # one plant (with its pot) should be one solid shape; a scene with many plants breaks into pieces: keep that photo as it was
-    try:
-        import numpy as np
-        from scipy import ndimage
-        lab, n = ndimage.label(np.asarray(mask) > 128)
-        if n == 0: return None
-        sizes = np.bincount(lab.ravel())[1:]
-        if sizes.max() < 0.9 * sizes.sum(): return None
-    except ImportError:
-        pass
+    lab, n = ndimage.label(np.asarray(mask) > 128)
+    if n == 0: return None
+    sizes = np.bincount(lab.ravel())[1:]
+    if sizes.max() < 0.9 * sizes.sum(): return None
+    # take out the plant's name tag: paint over it from what is around it, then cut the plant out again
+    try: tag = _find_tag(small, mask)
+    except Exception as e: print("name tag not checked:", type(e).__name__); tag = None
+    if tag is not None:
+        import cv2
+        fixed = cv2.inpaint(np.asarray(small)[:, :, ::-1].copy(), tag, 7, cv2.INPAINT_TELEA)[:, :, ::-1]
+        small = Image.fromarray(np.ascontiguousarray(fixed), "RGB")
+        mask = _mask(small)
     box = mask.point(lambda v: 255 if v > 24 else 0).getbbox()
     if not box: return None
-    # keep every part of the plant and pot: fill any holes inside the shape (a clear pot, gaps between leaves
-    # are NOT holes because they reach the outside), then soften the edge very slightly
-    try:
-        import numpy as np
-        from scipy import ndimage
-        m = np.asarray(mask).astype(float)
-        solid = ndimage.binary_fill_holes(m > 128)
-        m = np.maximum(m, solid * 255.0)
-        mask = Image.fromarray(m.clip(0, 255).astype("uint8"), "L")
-    except ImportError:
-        pass
-    mask = mask.filter(ImageFilter.GaussianBlur(0.6))
+    # keep every part of the plant and pot: fill any holes inside the shape (gaps between leaves reach the outside,
+    # so they are not holes), then soften the edge very slightly
+    m = np.asarray(mask).astype(float)
+    solid = ndimage.binary_fill_holes(m > 128)
+    m = np.maximum(m, solid * 255.0)
+    mask = Image.fromarray(m.clip(0, 255).astype("uint8"), "L").filter(ImageFilter.GaussianBlur(0.6))
     plant, pmask = small.crop(box), mask.crop(box)
     bw, bh = plant.size
     # 4:5 portrait like the other photos on the site; the plant fills about 84% of the height, centred, a little low
@@ -80,6 +128,17 @@ def studio(im):
     out = _background(W, H)
     x, y = (W - bw) // 2, int(H * 0.925) - bh
     y = max(int(H * 0.04), y)
+    # a faint soft shadow under the pot, so it sits on the surface instead of floating (never on the plant itself)
+    pm = np.asarray(pmask) > 128
+    rows = np.nonzero(pm.any(axis=1))[0]
+    if len(rows):
+        last = rows[-1]; band = pm[max(0, last - max(3, bh // 25)):last + 1].any(axis=0); cols = np.nonzero(band)[0]
+        if len(cols):
+            x0, x1, fy = x + cols[0], x + cols[-1], y + last; fw = float(x1 - x0)
+            sh = Image.new("L", (W, H), 0)
+            ImageDraw.Draw(sh).ellipse([x0 - fw * 0.06, fy - fw * 0.045, x1 + fw * 0.06, fy + fw * 0.06], fill=105)
+            sh = sh.filter(ImageFilter.GaussianBlur(max(3.0, fw * 0.055)))
+            out = Image.composite(Image.new("RGB", (W, H), (150, 134, 122)), out, sh)
     out.paste(plant, (x, y), pmask)
     return out
 
