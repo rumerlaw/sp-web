@@ -28,7 +28,9 @@ ALIASES = {
     "price": ["sell price", "selling price", "price", "sale price", "retail"],
     "stock": ["in stock", "stock", "qty", "quantity", "count"],
     "ship_size": ["ship size", "shipping size", "shipping", "ship"],   # optional: small / medium / large
+    "photos": ["photos", "photo numbers"],   # optional: six-digit photo numbers from the plant app ("000001, 000002")
 }
+PHOTO_NUM = re.compile(r"(?<!\d)\d{6}(?!\d)")
 COLS = ["sku", "name", "genus", "category", "price", "sale_price", "status", "stock", "size", "ship_size", "description", "image"]
 MAX_ROWS = 3000
 
@@ -211,6 +213,10 @@ def main():
         with open(EXTRAS.parent / "ship_sizes.csv", newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f): ship_sizes[key(r.get("name"))] = shipclass(r.get("ship_size"))
     photos, claimed = load_photos(), set()
+    # Photos taken in the plant app are named by number (000001.jpg) and listed in the sheet's Photos column.
+    # They belong only to the plant that lists them, so they are kept out of the name matching.
+    numbered = {k: v for k, v in photos.items() if PHOTO_NUM.fullmatch(k)}
+    by_name = {k: v for k, v in photos.items() if k not in numbered}
     plist = []
     for row in rows:
         if not row or idx["name"] >= len(row): continue
@@ -219,7 +225,7 @@ def main():
         if "stock" in idx and idx["stock"] < len(row) and stock_val(row[idx["stock"]]) == "0": continue   # sold out / 0 = removed from the site
         gv = clean(row[idx["genus"]]) if "genus" in idx and idx["genus"] < len(row) else ""
         plist.append((nm, gv or extras.get(key(nm), {}).get("genus", "")))
-    matched = assign_photos(photos, plist, load_labels())
+    matched = assign_photos(by_name, plist, load_labels())
     pn = -1
     gdesc = load_genus_desc()
     import json
@@ -233,6 +239,8 @@ def main():
         if "stock" in idx and idx["stock"] < len(row) and stock_val(row[idx["stock"]]) == "0": continue   # 0 in stock: plant is deleted from the site
         pn += 1
         g = lambda f: row[idx[f]] if f in idx and idx[f] < len(row) else None
+        nums = [n for n in dict.fromkeys(PHOTO_NUM.findall(str(g("photos") or ""))) if n in numbered][:20]
+        own = [(0, numbered[n], n) for n in nums]
         price = num(g("price"))
         ex = extras.get(key(name), {})
         genus = clean(g("genus")) or ex.get("genus", "")   # sheet wins; extras.csv fills blanks
@@ -243,8 +251,8 @@ def main():
         out.append({"sku": sku, "name": name, "genus": genus, "category": ex.get("category") or genus or "Plants",
                     "price": ("%g" % price) if price else "", "sale_price": ex.get("sale_price", ""),
                     "status": ex.get("status") or "In Stock", "stock": stock_val(g("stock")),
-                    "size": ex.get("size", ""), "ship_size": (lambda v: v if v in ("small", "medium", "large") else "")(shipclass(g("ship_size")) or ship_sizes.get(key(name), "")), "description": ex.get("description") or gdesc.get(key(genus), "") or ai_description(name, genus, cache), "image": "|".join(p for _, p, _ in matched.get(pn, [])) or ex.get("image", "")})
-        for _, _, fk in matched.get(pn, []): claimed.add(fk)
+                    "size": ex.get("size", ""), "ship_size": (lambda v: v if v in ("small", "medium", "large") else "")(shipclass(g("ship_size")) or ship_sizes.get(key(name), "")), "description": ex.get("description") or gdesc.get(key(genus), "") or ai_description(name, genus, cache), "image": "|".join(p for _, p, _ in own + matched.get(pn, [])) or ex.get("image", "")})
+        for _, _, fk in own + matched.get(pn, []): claimed.add(fk)
         if len(out) >= MAX_ROWS: break
     if not out: sys.exit("No plants found; leaving inventory.csv unchanged")
     print(f"sheet '{title}': {len(out)} plants, total stock {sum(int(r['stock'] or 0) for r in out)} ({sum(1 for r in out if r['image'])} with photos, {sum(1 for r in out if not r['price'])} without a price)")
