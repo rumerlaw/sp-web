@@ -51,6 +51,15 @@ def fetch_zip(url):
 
 def save_all(im, key):
     im = ImageOps.exif_transpose(im).convert("RGB")
+    if re.fullmatch(r"\d{6}", key):   # taken in the plant app: put the plant on a smooth warm-white background (the plant itself is untouched)
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from studio_bg import studio
+            r = studio(im)
+            if r is not None: im = r
+            else: print(f"photo {key}: kept its own background (no single plant found)")
+        except Exception as e:
+            print(f"photo {key}: background not changed ({type(e).__name__})")
     clean = Image.frombytes("RGB", im.size, im.tobytes())          # fresh image: no metadata at all
     PHOTOS.mkdir(parents=True, exist_ok=True)
     for sub in ("web", "thumb"): (PHOTOS / sub).mkdir(exist_ok=True)
