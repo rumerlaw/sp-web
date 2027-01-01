@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put a plant photo on a smooth, warm-white studio background (no shadow).
+"""Put a plant photo on a smooth, warm grey-beige studio background (no shadow).
 
 The plant (and its pot) keep their ORIGINAL pixels: only what is around them is replaced.
 The background-removal model runs here, on the GitHub build machine. Nothing is sent anywhere.
@@ -12,8 +12,9 @@ import subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 REMBG = "rembg[cpu]==2.0.100"        # installed only when a new photo needs it, so normal runs stay quick
-MODEL = "isnet-general-use"
-TOP, BOTTOM = (251, 248, 243), (238, 231, 221)   # warm white, a touch deeper toward the floor
+MODEL = "birefnet-general"          # the most careful cut-out (clear pots, spines, thin leaves)
+# warm studio grey-beige like the example photo: a little deeper at the top corners, lighter toward the floor
+TOP, MID, BOTTOM = (178, 164, 153), (196, 182, 172), (221, 207, 198)
 _session = None
 
 def _rembg():
@@ -27,15 +28,17 @@ def _rembg():
     return rembg
 
 def _background(w, h):
-    """a soft vertical fade from warm white to a slightly deeper warm white, with a gentle glow behind the plant"""
-    bg = Image.new("RGB", (w, h))
-    px = ImageDraw.Draw(bg)
-    for y in range(h):
-        t = (y / max(1, h - 1)) ** 1.6
-        px.line([(0, y), (w, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(TOP, BOTTOM)))
-    glow = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(glow).ellipse([w * 0.08, h * 0.05, w * 0.92, h * 0.80], fill=70)
-    return Image.composite(Image.new("RGB", (w, h), (253, 251, 247)), bg, glow.filter(ImageFilter.GaussianBlur(w * 0.12)))
+    """a smooth studio backdrop: soft fade from top to floor, gently darker in the top corners, no shadow"""
+    import numpy as np
+    y = np.linspace(0, 1, h)[:, None]; x = np.linspace(-1, 1, w)[None, :]
+    top, mid, bot = (np.array(c, float) for c in (TOP, MID, BOTTOM))
+    a = np.clip(y / 0.5, 0, 1)[..., None]; b = np.clip((y - 0.5) / 0.5, 0, 1)[..., None]
+    col = np.where(y[..., None] < 0.5, top + (mid - top) * a, mid + (bot - mid) * b)
+    col = np.broadcast_to(col, (h, w, 3)).copy()
+    vign = 1 - 0.07 * (x ** 2)[..., None] * (1 - y)[..., None]      # corners a touch darker near the top
+    col *= vign
+    col += np.random.default_rng(1).normal(0, 0.6, col.shape)         # a whisper of grain so it never bands
+    return Image.fromarray(np.clip(col, 0, 255).astype("uint8"), "RGB")
 
 def studio(im):
     """im: a PIL image. Returns a new RGB image on the studio background, or None to keep the original."""
@@ -58,14 +61,24 @@ def studio(im):
         pass
     box = mask.point(lambda v: 255 if v > 24 else 0).getbbox()
     if not box: return None
-    # a hair tighter edge so none of the old background shows as a halo, then soften it
-    mask = mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    # keep every part of the plant and pot: fill any holes inside the shape (a clear pot, gaps between leaves
+    # are NOT holes because they reach the outside), then soften the edge very slightly
+    try:
+        import numpy as np
+        from scipy import ndimage
+        m = np.asarray(mask).astype(float)
+        solid = ndimage.binary_fill_holes(m > 128)
+        m = np.maximum(m, solid * 255.0)
+        mask = Image.fromarray(m.clip(0, 255).astype("uint8"), "L")
+    except ImportError:
+        pass
+    mask = mask.filter(ImageFilter.GaussianBlur(0.6))
     plant, pmask = small.crop(box), mask.crop(box)
     bw, bh = plant.size
-    # 4:5 portrait like the other photos on the site; the plant fills about 78% of the height, centred, a little low
-    H = max(int(bh / 0.78), int(bw / 0.82 * 5 / 4)); W = int(H * 4 / 5)
+    # 4:5 portrait like the other photos on the site; the plant fills about 84% of the height, centred, a little low
+    H = max(int(bh / 0.84), int(bw / 0.80 * 5 / 4)); W = int(H * 4 / 5)
     out = _background(W, H)
-    x, y = (W - bw) // 2, int(H * 0.90) - bh
+    x, y = (W - bw) // 2, int(H * 0.925) - bh
     y = max(int(H * 0.04), y)
     out.paste(plant, (x, y), pmask)
     return out
