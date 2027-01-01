@@ -2,14 +2,17 @@
 // keep the page hidden until app.js has restored their scroll position (avoids a jump from the top).
 try { if (sessionStorage.getItem("sp-restore") === "1" && !document.body) document.documentElement.style.opacity = "0"; } catch (e) {}
 
-// Spina (plants, green) / Spiritus (candles & tarot, dark mystic) theme. Same site; the choice is remembered on this device.
+// Spina (plants, green) / Spiritus (candles & tarot, dark mystic) theme. Same site. A new visit always opens on Spina;
+// the side you pick is remembered only while this browser tab stays open, so moving around the site keeps your choice.
 (function () {
   var root = document.documentElement, KEY = "sp-realm";
-  function get() { if (/^\/books\//.test(location.pathname) || /^\/spiritus\.html$/.test(location.pathname)) return "spiritus"; if (!/(^\/$|\/index\.html$)/.test(location.pathname)) return "spina"; try { var q = /[?&]realm=(spina|spiritus)/.exec(location.search); if (q) { localStorage.setItem(KEY, q[1]); return q[1]; } return localStorage.getItem(KEY) === "spiritus" ? "spiritus" : "spina"; } catch (e) { return "spina"; } }
+  try { localStorage.removeItem(KEY); } catch (e) {}   // the old always-remembered choice is retired
+  var store = null; try { store = window.sessionStorage; } catch (e) {}
+  function get() { if (/^\/books\//.test(location.pathname) || /^\/spiritus\.html$/.test(location.pathname)) return "spiritus"; if (!/(^\/$|\/index\.html$)/.test(location.pathname)) return "spina"; try { var q = /[?&]realm=(spina|spiritus)/.exec(location.search); if (q) { store.setItem(KEY, q[1]); return q[1]; } return store.getItem(KEY) === "spiritus" ? "spiritus" : "spina"; } catch (e) { return "spina"; } }
   function set(r) {
     root.setAttribute("data-realm", r);
     root.style.backgroundColor = r === "spiritus" ? "#17122a" : "";   // no white flash while the page loads
-    try { localStorage.setItem(KEY, r); } catch (e) {}
+    try { store.setItem(KEY, r); } catch (e) {}
     var b = document.querySelectorAll("[data-realm-btn]");
     for (var i = 0; i < b.length; i++) { var on = b[i].getAttribute("data-realm-btn") === r; b[i].classList.toggle("on", on); b[i].setAttribute("aria-pressed", on ? "true" : "false"); }
   }
