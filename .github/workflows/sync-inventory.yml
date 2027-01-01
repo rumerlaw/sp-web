@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,6 +24,7 @@ jobs:
       - run: pip install openpyxl==3.1.5 Pillow==13.0.0 pillow-heif==1.8.1
       - name: Pull and clean plant photos from the Dropbox photo folder
         continue-on-error: true   # if the photo folder is unreachable, still update the inventory
+        timeout-minutes: 25          # new app photos get their studio background here (slow the first time)
         env:
           DROPBOX_PHOTOS_URL: ${{ secrets.DROPBOX_PHOTOS_URL }}
         run: python scripts/sync_photos.py
