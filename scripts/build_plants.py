@@ -100,8 +100,9 @@ def build_page(shell, p, today):
     price = p["sale"] if (re.search(r"sale", p["status"], re.I) and 0 < p["sale"] < p["price"]) else p["price"]
     title = clip(f"{label} for Sale in Phoenix, AZ | Spina & Spiritus", 70)
     own = p["desc"] and not re.match(r"placeholder", p["desc"], re.I)
+    other = {"Pots": "pot", "Candles": "candle"}.get(p["category"], "")   # pots and candles from the plant app are not plants
     kind = genus or p["category"] or "cactus"
-    base_desc = p["desc"] if own else f"{name} — a {kind} plant grown in Arizona."
+    base_desc = p["desc"] if own else (f"{name} — a {other} from Spina & Spiritus." if other else f"{name} — a {kind} plant grown in Arizona.")
     tail = " From Spina & Spiritus (AZ Cactus Doctor), Phoenix AZ."
     room, picked = 172 - len(tail), ""
     sents = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", base_desc).strip())
@@ -137,7 +138,7 @@ def build_page(shell, p, today):
 
     # visible, crawlable content (the browser version replaces it with the interactive page)
     sz = size_of(imgs[0]) if imgs else None
-    img_html = (f'<img src="{esc(imgs[0])}" alt="{esc(" ".join(f"{name} {genus}".split()))} cactus or succulent for sale in Phoenix, Arizona"'
+    img_html = (f'<img src="{esc(imgs[0])}" alt="{esc(" ".join(f"{name} {genus}".split()))} {other or 'cactus or succulent'} for sale in Phoenix, Arizona"'
                 + (f' width="{sz[0]}" height="{sz[1]}"' if sz else "") + ' fetchpriority="high">') if imgs else ""
     specs = []
     if genus:
@@ -148,14 +149,15 @@ def build_page(shell, p, today):
     care = ((json.loads((ROOT / "data/site.json").read_text(encoding="utf-8")).get("care") or {}).get("genus") or {}).get(genus, "")
     if care: specs.append(f"<div><dt>Care</dt><dd>{esc(care)}</dd></div>")
     if _SHIP.get("enabled"):
-        specs.append(f"<div><dt>Shipping</dt><dd>${ship_fee(p):g} flat for this plant, plus ${float(_SHIP.get('extraPlant', 5)):g} for each extra plant in the same box. Not shipped to California or Hawaii.</dd></div>")
-    specs.append("<div><dt>Pickup</dt><dd>Pick up at Arizona farmers market events (Phoenix, AZ), or pay online and have it shipped (US except CA and HI). Pickup plants come in their pots; shipped plants arrive bare-root, with no pot.</dd></div>")
+        specs.append(f"<div><dt>Shipping</dt><dd>${ship_fee(p):g} flat for this {other or 'plant'}, plus ${float(_SHIP.get('extraPlant', 5)):g} for each extra {'item' if other else 'plant'} in the same box. Not shipped to California or Hawaii.</dd></div>")
+    specs.append("<div><dt>Pickup</dt><dd>Pick up at Arizona farmers market events (Phoenix, AZ), or pay online and have it shipped (US except CA and HI).</dd></div>" if other else "<div><dt>Pickup</dt><dd>Pick up at Arizona farmers market events (Phoenix, AZ), or pay online and have it shipped (US except CA and HI). Pickup plants come in their pots; shipped plants arrive bare-root, with no pot.</dd></div>")
     body = (f'<div class="wrap-wide"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › <a href="shop.html">Shop</a> › <span>{esc(name)}</span></nav>'
             f'<div class="plant-grid"><div class="plant-media"><div class="plant-main">{img_html}</div></div>'
             f'<div class="plant-info"><h1 class="plant-title">{esc(name)}</h1>' + (f'<p class="plant-gen">({esc(genus)})</p>' if genus else '')
             + (f'<p class="plant-price">${price:g}</p>' if price > 0 else "")
-            + '<p class="buy-note static"><span>Pick it up at an event (free) or have it shipped bare-root, no pot</span><span>Secure checkout</span></p>'
-            + '<p class="plant-safety">Handle with care: many cacti and euphorbias have sharp spines or an irritating sap. Keep them away from children and pets.</p>'
+            + ('<p class="buy-note static"><span>Pick it up at an event (free) or have it shipped</span><span>Secure checkout</span></p>' if other else
+               '<p class="buy-note static"><span>Pick it up at an event (free) or have it shipped bare-root, no pot</span><span>Secure checkout</span></p>'
+               '<p class="plant-safety">Handle with care: many cacti and euphorbias have sharp spines or an irritating sap. Keep them away from children and pets.</p>')
             + f'<p class="plant-desc">{esc(base_desc)}</p><dl class="specs">{"".join(specs)}</dl>'
             f'<p><a class="btn" href="shop.html">Reserve at checkout — browse the shop</a></p></div></div></div>')
 
