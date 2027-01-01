@@ -73,7 +73,7 @@ def _find_tag(small, mask):
         inp = proc(text=prompts, images=[small] * len(prompts), padding=True, return_tensors="pt")
         prob = torch.sigmoid(model(**inp, interpolate_pos_encoding=True).logits).max(dim=0).values.numpy()
     prob = np.asarray(Image.fromarray((prob * 255).astype("uint8")).resize(small.size, Image.BILINEAR)) / 255.0
-    where = prob > 0.35
+    where = prob > 0.3
     if not where.any(): return None
     a = np.asarray(small).astype(float) / 255.0
     mx, mn = a.max(axis=2), a.min(axis=2); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
@@ -89,7 +89,7 @@ def _find_tag(small, mask):
         if (where[sl] & comp).sum() < 0.3 * comp.sum(): continue     # mostly inside what the model called a tag
         out[sl] |= comp
     if not out.any() or out.sum() > 0.12 * area_s: return None       # nothing, or far too much: leave the photo alone
-    return (ndimage.binary_dilation(out, iterations=4) * 255).astype("uint8")
+    return (ndimage.binary_dilation(out, iterations=8) * 255).astype("uint8")
 
 def studio(im):
     """im: a PIL image. Returns a new RGB image on the studio background, or None to keep the original."""
