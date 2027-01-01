@@ -71,7 +71,7 @@ def _find_tag(small, mask):
     prompts = ["a white plastic plant label tag", "a plant name tag stuck in soil"]
     with torch.no_grad():
         inp = proc(text=prompts, images=[small] * len(prompts), padding=True, return_tensors="pt")
-        prob = torch.sigmoid(model(**inp).logits).max(dim=0).values.numpy()
+        prob = torch.sigmoid(model(**inp, interpolate_pos_encoding=True).logits).max(dim=0).values.numpy()
     prob = np.asarray(Image.fromarray((prob * 255).astype("uint8")).resize(small.size, Image.BILINEAR)) / 255.0
     where = prob > 0.35
     if not where.any(): return None
