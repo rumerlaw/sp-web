@@ -28,8 +28,12 @@ ALIASES = {
     "price": ["sell price", "selling price", "price", "sale price", "retail"],
     "stock": ["in stock", "stock", "qty", "quantity", "count"],
     "ship_size": ["ship size", "shipping size", "shipping", "ship"],   # optional: small / medium / large
-    "photos": ["photos", "photo numbers"],   # optional: six-digit photo numbers from the plant app ("000001, 000002")
+    "photos": ["photos", "photo numbers"],
+    "category": ["category"],   # rows marked Pots or Candles in the plant app are not plants: they are left off the plant shop   # optional: six-digit photo numbers from the plant app ("000001, 000002")
 }
+NOT_PLANTS = re.compile(r"^(pots?|planters?|saucers?|candles?)$")
+def not_plant(row, idx):
+    return "category" in idx and idx["category"] < len(row) and bool(NOT_PLANTS.match(key(row[idx["category"]])))
 PHOTO_NUM = re.compile(r"(?<!\d)\d{6}(?!\d)")
 COLS = ["sku", "name", "genus", "category", "price", "sale_price", "status", "stock", "size", "ship_size", "description", "image"]
 MAX_ROWS = 3000
@@ -223,6 +227,7 @@ def main():
         nm = clean(row[idx["name"]])
         if not nm or re.fullmatch(r"(grand )?totals?:?", key(nm)): continue
         if "stock" in idx and idx["stock"] < len(row) and stock_val(row[idx["stock"]]) == "0": continue   # sold out / 0 = removed from the site
+        if not_plant(row, idx): continue
         gv = clean(row[idx["genus"]]) if "genus" in idx and idx["genus"] < len(row) else ""
         plist.append((nm, gv or extras.get(key(nm), {}).get("genus", "")))
     matched = assign_photos(by_name, plist, load_labels())
@@ -237,6 +242,7 @@ def main():
         name = clean(row[idx["name"]])
         if not name or re.fullmatch(r"(grand )?totals?:?", key(name)): continue   # skip blanks and the sheet's Total row
         if "stock" in idx and idx["stock"] < len(row) and stock_val(row[idx["stock"]]) == "0": continue   # 0 in stock: plant is deleted from the site
+        if not_plant(row, idx): continue
         pn += 1
         g = lambda f: row[idx[f]] if f in idx and idx[f] < len(row) else None
         nums = [n for n in dict.fromkeys(PHOTO_NUM.findall(str(g("photos") or ""))) if n in numbered][:20]
