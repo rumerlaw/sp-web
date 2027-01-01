@@ -65,9 +65,9 @@ def _find_tag(small, mask):
     """The plant's name tag (the white plastic label stuck in the soil). The word model says roughly where it is;
     only light, colourless pixels there count, so leaves, spines and the pot are left alone.
     Returns a 0/255 numpy mask of the tag (a little wider), or None."""
+    proc, model = _tag_model()          # installs the model the first time
     import numpy as np, torch
     from scipy import ndimage
-    proc, model = _tag_model()
     prompts = ["a white plastic plant label tag", "a plant name tag stuck in soil"]
     with torch.no_grad():
         inp = proc(text=prompts, images=[small] * len(prompts), padding=True, return_tensors="pt")
