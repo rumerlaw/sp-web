@@ -263,7 +263,9 @@ def main():
         if len(out) >= MAX_ROWS: break
     if not out: sys.exit("No plants found; leaving inventory.csv unchanged")
     print(f"sheet '{title}': {len(out)} plants, total stock {sum(int(r['stock'] or 0) for r in out)} ({sum(1 for r in out if r['image'])} with photos, {sum(1 for r in out if not r['price'])} without a price)")
-    loose = sorted(set(photos) - claimed)
+    # app photos (000001...) that no plant lists right now (taken off with ✕, or the plant is sold out) simply stop
+    # showing; their cleaned copy is kept, so they are not made again (the background step is slow) if they come back
+    loose = sorted(k for k in set(photos) - claimed if not PHOTO_NUM.fullmatch(k))
     if loose: print("photos that match no plant name (removed from the site):", ", ".join(loose[:15]))
     if loose and not dry and len(claimed) > 0:
         # A photo whose plant is gone from the sheet (or has 0 in stock) is deleted from the site. (Dropbox is untouched.)
