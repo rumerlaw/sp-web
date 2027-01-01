@@ -93,6 +93,7 @@ def _find_tag(small, mask):
 
 def studio(im):
     """im: a PIL image. Returns a new RGB image on the studio background, or None to keep the original."""
+    _rembg()                          # installs the tools (numpy, scipy, opencv come with it) the first time
     import numpy as np
     from scipy import ndimage
     im = ImageOps.exif_transpose(im).convert("RGB")

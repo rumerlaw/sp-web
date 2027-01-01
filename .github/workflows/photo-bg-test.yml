@@ -20,7 +20,9 @@ jobs:
           import sys, time
           sys.path.insert(0, "scripts")
           from PIL import Image
-          import numpy as np, studio_bg
+          import studio_bg
+          studio_bg._rembg()
+          import numpy as np
           for f in ["photo-000003", "photo-000002", "opuntia-microdasys", "photo-gepeng", "photo-zebra"]:
               t = time.time()
               im = Image.open(f"assets/photos/{f}.jpg").convert("RGB")
