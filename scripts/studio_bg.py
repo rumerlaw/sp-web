@@ -68,14 +68,23 @@ def _find_tag(small, mask):
     proc, model = _tag_model()          # installs the model the first time
     import numpy as np, torch
     from scipy import ndimage
-    prompts = ["a white plastic plant label tag", "a plant name tag stuck in soil"]
+    # look only at the plant and pot (with a margin), so a small tag is big enough for the model to see
+    subj0 = np.asarray(mask) > 64
+    ys, xs = np.nonzero(subj0)
+    if not len(ys): return None
+    pad = int(0.06 * max(small.size))
+    x0, y0 = max(0, xs.min() - pad), max(0, ys.min() - pad); x1, y1 = min(small.width, xs.max() + pad), min(small.height, ys.max() + pad)
+    crop = small.crop((x0, y0, x1, y1))
+    prompts = ["a white plastic plant label tag", "a plant name tag stuck in soil", "a white label with writing"]
     with torch.no_grad():
-        inp = proc(text=prompts, images=[small] * len(prompts), padding=True, return_tensors="pt")
-        prob = torch.sigmoid(model(**inp, interpolate_pos_encoding=True).logits).max(dim=0).values.numpy()
-    prob = np.asarray(Image.fromarray((prob * 255).astype("uint8")).resize(small.size, Image.BILINEAR)) / 255.0
-    where = prob > 0.3
-    print(f"  name tag check: strongest {prob.max():.2f}, tag-like area {where.mean()*100:.1f}%")
-    if not where.any(): return None
+        inp = proc(text=prompts, images=[crop] * len(prompts), padding=True, return_tensors="pt")
+        p = torch.sigmoid(model(**inp, interpolate_pos_encoding=True).logits).max(dim=0).values.numpy()
+    p = np.asarray(Image.fromarray((p * 255).astype("uint8")).resize(crop.size, Image.BILINEAR)) / 255.0
+    prob = np.zeros((small.height, small.width)); prob[y0:y1, x0:x1] = p
+    top = prob.max()
+    where = prob > max(0.2, 0.55 * top)
+    print(f"  name tag check: strongest {top:.2f}, tag-like area {where.mean()*100:.1f}%")
+    if top < 0.2: return None
     a = np.asarray(small).astype(float) / 255.0
     mx, mn = a.max(axis=2), a.min(axis=2); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
     subj = np.asarray(mask) > 64
