@@ -74,6 +74,7 @@ def _find_tag(small, mask):
         prob = torch.sigmoid(model(**inp, interpolate_pos_encoding=True).logits).max(dim=0).values.numpy()
     prob = np.asarray(Image.fromarray((prob * 255).astype("uint8")).resize(small.size, Image.BILINEAR)) / 255.0
     where = prob > 0.3
+    print(f"  name tag check: strongest {prob.max():.2f}, tag-like area {where.mean()*100:.1f}%")
     if not where.any(): return None
     a = np.asarray(small).astype(float) / 255.0
     mx, mn = a.max(axis=2), a.min(axis=2); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
@@ -88,6 +89,7 @@ def _find_tag(small, mask):
         if comp.sum() < 0.0015 * area_s: continue
         if (where[sl] & comp).sum() < 0.3 * comp.sum(): continue     # mostly inside what the model called a tag
         out[sl] |= comp
+    print(f"  name tag check: light pixels there {int(light.sum())}, pieces {n}, kept {int(out.sum())} of subject {int(area_s)}")
     if not out.any() or out.sum() > 0.12 * area_s: return None       # nothing, or far too much: leave the photo alone
     return (ndimage.binary_dilation(out, iterations=8) * 255).astype("uint8")
 
