@@ -6,28 +6,67 @@ on:
   workflow_dispatch: {}       # lets you run it by hand from the Actions tab
 
 permissions:
-  contents: write
+  contents: read        # each job below asks only for what it needs
 
 concurrency:
   group: sync-inventory
   cancel-in-progress: false
 
 jobs:
-  sync:
+  # Photos run in their own job with READ-ONLY access and no saved GitHub key: the photo clean-up installs outside
+  # tools (background remover), so even if one of those were ever tampered with, it could not change the website,
+  # see the other secrets, or touch the scripts the next job runs. Only checked photo files are handed over.
+  photos:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow==13.0.0 pillow-heif==1.8.1
+      - name: Pull and clean plant photos from the Dropbox photo folder
+        timeout-minutes: 25          # new app photos get their studio background here (slow the first time)
+        env:
+          DROPBOX_PHOTOS_URL: ${{ secrets.DROPBOX_PHOTOS_URL }}
+        run: python scripts/sync_photos.py
+      - name: Pack the finished photos
+        run: |
+          mkdir -p assets/spins
+          tar -cf photos.tar assets/photos assets/spins data/photos.csv data/photos_manifest.json data/photos_labels.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photos
+          path: photos.tar
+          retention-days: 1
+
+  sync:
+    needs: photos
+    if: ${{ always() }}          # if the photos could not be updated, the inventory still is
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # to save the updated inventory and pages
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install openpyxl==3.1.5 Pillow==13.0.0 pillow-heif==1.8.1
-      - name: Pull and clean plant photos from the Dropbox photo folder
-        continue-on-error: true   # if the photo folder is unreachable, still update the inventory
-        timeout-minutes: 25          # new app photos get their studio background here (slow the first time)
-        env:
-          DROPBOX_PHOTOS_URL: ${{ secrets.DROPBOX_PHOTOS_URL }}
-        run: python scripts/sync_photos.py
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.photos.result == 'success' }}
+        continue-on-error: true
+        with:
+          name: photos
+          path: incoming-photos
+      - name: Take in the finished photos (only real pictures, only in the photo folders)
+        if: ${{ needs.photos.result == 'success' }}
+        continue-on-error: true
+        run: python scripts/accept_photos.py incoming-photos/photos.tar
       - name: Build data/inventory.csv from the Dropbox sheet
         env:
           DROPBOX_INVENTORY_URL: ${{ secrets.DROPBOX_INVENTORY_URL }}

@@ -61,6 +61,8 @@ def site_path(key):
 def save_spin(im, key):
     """a 360° view from the plant app (its frames in one picture): cleaned and put on the studio background"""
     m = SPIN_KEY.fullmatch(key)
+    if not (12 <= int(m.group(2)) <= 36): raise ValueError("a 360° view has 12 to 36 frames per turn")
+    if im.width * im.height > 40_000_000: raise ValueError("360° picture too large")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from studio_bg import spin
     out = spin(im, int(m.group(2)), int(m.group(3)))

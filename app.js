@@ -395,7 +395,7 @@ async function loadInventory() {
       shipSize: p.ship_size || "",
       description: p.description || "",
       images: String(p.image || "").split("|").map(safeUrl).filter(Boolean),
-      spin: /^assets\/spins\/\d{6}-\d{1,2}x[12]\.webp$/.test(String(p.spin || "")) ? safeUrl(p.spin) : "",
+      spin: /^assets\/spins\/\d{6}-(1[2-9]|2\d|3[0-6])x[12]\.webp$/.test(String(p.spin || "")) ? safeUrl(p.spin) : "",
     }));
     products.forEach((p) => (p.origKey = normKey(p.name)));
     applyPlantOverrides();
