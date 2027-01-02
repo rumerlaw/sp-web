@@ -1,0 +1,37 @@
+name: Photo background test (temporary)
+on:
+  push:
+    branches: [photo-bg-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q Pillow==13.0.0
+      - run: |
+          mkdir -p out testin
+          python - <<'PY'
+          # a pretend 360° sheet from a public site photo: 24 frames, the plant shifting a little like on a turntable
+          from PIL import Image
+          import math
+          src = Image.open("assets/photos/photo-gepeng.jpg").convert("RGB"); src.thumbnail((360, 640))
+          fw, fh = 360, 640; sheet = Image.new("RGB", (fw * 6, fh * 4), (120, 110, 100))
+          for i in range(24):
+              fr = Image.new("RGB", (fw, fh), (205, 196, 186)); dx = int(25 * math.sin(i / 24 * 6.283))
+              fr.paste(src, ((fw - src.width) // 2 + dx, (fh - src.height) // 2))
+              sheet.paste(fr, ((i % 6) * fw, (i // 6) * fh))
+          sheet.save("testin/000900 spin 24x1.jpg", quality=88)
+          PY
+          cd testin && zip -q ../ph.zip "000900 spin 24x1.jpg" && cd ..
+          python scripts/sync_photos.py --zip ph.zip
+          cp assets/spins/*.webp out/ || true
+          grep spin data/photos.csv || true
+      - run: |
+          git config user.name test; git config user.email test@example.com
+          git checkout -q --orphan photo-bg-out && git rm -rq --cached . && git add out && git commit -qm out && git push -qf origin photo-bg-out
