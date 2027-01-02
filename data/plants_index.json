@@ -75,6 +75,11 @@
 "image": "assets/photos/photo-beautysensation.jpg"
 },
 {
+"slug": "bill-lindsey-extra-small-pots",
+"name": "Bill Lindsey extra small pots",
+"image": null
+},
+{
 "slug": "black-mamba",
 "name": "Black Mamba",
 "image": "assets/photos/photo-blackmamba.jpg"
@@ -305,6 +310,16 @@
 "image": null
 },
 {
+"slug": "larry-thomsen-extra-small-pot",
+"name": "Larry Thomsen Extra Small Pot",
+"image": null
+},
+{
+"slug": "larry-thomsen-pot-small",
+"name": "Larry Thomsen Pot Small",
+"image": null
+},
+{
 "slug": "socialis-miner",
 "name": "Socialis Miner",
 "image": null
@@ -327,6 +342,11 @@
 {
 "slug": "gracilis",
 "name": "Gracilis",
+"image": null
+},
+{
+"slug": "mark-chilli-extra-small-pot",
+"name": "Mark Chilli Extra Small Pot",
 "image": null
 },
 {
@@ -440,6 +460,11 @@
 "image": null
 },
 {
+"slug": "rose-braunstein-pot-small",
+"name": "Rose Braunstein Pot Small",
+"image": null
+},
+{
 "slug": "andaman",
 "name": "Andaman",
 "image": "assets/photos/photo-000002.jpg"
@@ -482,6 +507,11 @@
 {
 "slug": "stenocereus",
 "name": "Stenocereus",
+"image": null
+},
+{
+"slug": "tim-jewell-pot-small",
+"name": "Tim Jewell Pot Small",
 "image": null
 },
 {
