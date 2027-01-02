@@ -130,8 +130,18 @@ def studio(im):
         # pixels so the backdrop shows there (soil and leaves are dark or green, so they stay)
         f = np.asarray(small).astype(float) / 255.0
         fmx, fmn = f.max(axis=2), f.min(axis=2); fsat = np.where(fmx > 0, (fmx - fmn) / np.maximum(fmx, 1e-6), 0)
-        pale = (tag > 0) & (fmx > 0.45) & (fsat < 0.35)
-        pale = ndimage.binary_dilation(pale, iterations=2) & ndimage.binary_dilation(tag > 0, iterations=3)
+        green = (f[..., 1] > f[..., 0] * 1.06) & (f[..., 1] > f[..., 2] * 1.06) & (fsat > 0.2)
+        cand = (tag > 0) & ~green & (fmx > 0.28) & (fsat < 0.4)
+        # only the part that reaches the open background (where the tag stuck up); the part inside the pot stays soil
+        outside = (np.asarray(mask) < 64) & (tag == 0)
+        lab, n = ndimage.label(cand)
+        pale = np.zeros(cand.shape, bool)
+        if n:
+            touch = ndimage.binary_dilation(outside, iterations=3)
+            for k in range(1, n + 1):
+                comp = lab == k
+                if (comp & touch).any(): pale |= comp
+        pale = ndimage.binary_dilation(pale, iterations=2) & ndimage.binary_dilation(tag > 0, iterations=3) & ~green
         mk = np.asarray(mask).copy(); mk[pale] = 0
         mask = Image.fromarray(mk, "L")
         tag_drop = pale
