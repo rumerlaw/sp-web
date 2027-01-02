@@ -125,6 +125,18 @@ def studio(im):
         fixed = cv2.inpaint(np.asarray(small)[:, :, ::-1].copy(), tag, 7, cv2.INPAINT_TELEA)[:, :, ::-1]
         small = Image.fromarray(np.ascontiguousarray(fixed), "RGB")
         mask = _mask(small)
+    if tag is not None:
+        # where the tag stood against the background, the paint-over leaves a pale smudge: drop those pale, colourless
+        # pixels so the backdrop shows there (soil and leaves are dark or green, so they stay)
+        f = np.asarray(small).astype(float) / 255.0
+        fmx, fmn = f.max(axis=2), f.min(axis=2); fsat = np.where(fmx > 0, (fmx - fmn) / np.maximum(fmx, 1e-6), 0)
+        pale = (tag > 0) & (fmx > 0.45) & (fsat < 0.35)
+        pale = ndimage.binary_dilation(pale, iterations=2) & ndimage.binary_dilation(tag > 0, iterations=3)
+        mk = np.asarray(mask).copy(); mk[pale] = 0
+        mask = Image.fromarray(mk, "L")
+        tag_drop = pale
+    else:
+        tag_drop = None
     box = mask.point(lambda v: 255 if v > 24 else 0).getbbox()
     if not box: return None
     # keep every part of the plant and pot: fill any holes inside the shape (gaps between leaves reach the outside,
@@ -132,6 +144,7 @@ def studio(im):
     m = np.asarray(mask).astype(float)
     solid = ndimage.binary_fill_holes(m > 128)
     m = np.maximum(m, solid * 255.0)
+    if tag_drop is not None: m[tag_drop] = 0           # don't let the hole-filling bring the tag's spot back
     mask = Image.fromarray(m.clip(0, 255).astype("uint8"), "L").filter(ImageFilter.GaussianBlur(0.6))
     plant, pmask = small.crop(box), mask.crop(box)
     bw, bh = plant.size
