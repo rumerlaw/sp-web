@@ -1809,3 +1809,12 @@ html[data-realm="spiritus"] .od-copy{color:var(--gold)}
 .ship-fine{font-size:.84rem;color:var(--muted);margin:0;text-align:center}
 .ship-msg{margin:18px 0 0;font-weight:600;color:var(--sage-deep)}
 .ship-msg.bad{color:#8a3b2a}
+
+/* 360° view of a plant (frames from the plant app) */
+.spin{position:relative;width:100%;aspect-ratio:4/5;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:3px}
+.spin:active{cursor:grabbing}
+.spin-img{position:absolute;inset:0;background-repeat:no-repeat}
+.spin-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(30,26,22,.62);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.spin.used .spin-hint{opacity:0}
+.spin-thumb{order:-1;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.spin-thumb span{pointer-events:none}

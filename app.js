@@ -395,6 +395,7 @@ async function loadInventory() {
       shipSize: p.ship_size || "",
       description: p.description || "",
       images: String(p.image || "").split("|").map(safeUrl).filter(Boolean),
+      spin: /^assets\/spins\/\d{6}-\d{1,2}x[12]\.webp$/.test(String(p.spin || "")) ? safeUrl(p.spin) : "",
     }));
     products.forEach((p) => (p.origKey = normKey(p.name)));
     applyPlantOverrides();
@@ -489,6 +490,41 @@ function cardHtml(p) {
 
 /* ---------- QUICK VIEW ---------- */
 let qvProduct = null, qvOpener = null;
+/* ---------- 360° VIEW ----------
+   One picture holds every frame of the plant turning (frames side by side, a second row = filmed a bit higher).
+   Drag sideways (or use the arrow keys) to turn it, up and down to tilt it. It turns slowly by itself until touched. */
+const spinThumb = () => `<button class="spin-thumb" data-spinview aria-label="360° view: turn the plant"><span>360°</span></button>`;
+function showSpin(el, p, bn) {
+  const m = /-(\d{1,2})x([12])\.webp$/.exec(p.spin || ""); if (!el || !m) return;
+  const N = +m[1], R = +m[2];
+  el.innerHTML = (bn ? `<span class="banner ${bn[0]}">${bn[1]}</span>` : "") +
+    `<div class="spin" tabindex="0" role="img" aria-label="${esc(p.name)}, 360° view. Drag or use the arrow keys to turn it${R > 1 ? ", up and down to tilt it" : ""}."><div class="spin-img"></div><span class="spin-hint">⟲ Drag to turn${R > 1 ? " · up/down to tilt" : ""}</span></div>`;
+  const box = el.querySelector(".spin"), img = box.querySelector(".spin-img");
+  img.style.backgroundImage = `url("${p.spin}")`;
+  img.style.backgroundSize = `${N * 100}% ${R * 100}%`;
+  box.style.touchAction = R > 1 ? "none" : "pan-y";
+  let f = 0, ring = 0, auto = !matchMedia("(prefers-reduced-motion: reduce)").matches, drag = null;
+  const draw = () => { img.style.backgroundPosition = `${N > 1 ? (f / (N - 1)) * 100 : 0}% ${R > 1 ? (ring / (R - 1)) * 100 : 0}%`; };
+  const stop = () => { auto = false; box.classList.add("used"); };
+  draw();
+  const tick = () => { if (!auto || !box.isConnected) return; f = (f + 1) % N; draw(); setTimeout(tick, 140); };
+  setTimeout(tick, 600);
+  box.addEventListener("pointerdown", (e) => { stop(); drag = { x: e.clientX, y: e.clientY, f, ring }; try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+  box.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const w = box.clientWidth || 300, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    f = ((drag.f - Math.round(dx / (w / N) * 0.9)) % N + N) % N;
+    if (R > 1) ring = dy < -25 ? 1 : dy > 25 ? 0 : drag.ring;
+    draw();
+  });
+  const end = () => { drag = null; };
+  box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { stop(); f = (f + (e.key === "ArrowRight" ? 1 : -1) + N) % N; draw(); e.preventDefault(); e.stopPropagation(); }
+    else if (R > 1 && (e.key === "ArrowUp" || e.key === "ArrowDown")) { stop(); ring = e.key === "ArrowUp" ? 1 : 0; draw(); e.preventDefault(); }
+  });
+  document.querySelectorAll("#plantThumbs button, .qv-thumbs button").forEach((b) => b.classList.toggle("on", b.hasAttribute("data-spinview")));
+}
 function openQuickView(id, opener) {
   const p = products.find((x) => x.id === id); if (!p) return;
   qvProduct = p; qvOpener = opener || null;
@@ -505,10 +541,11 @@ function openQuickView(id, opener) {
     $("#qvMain").innerHTML = pics[k] ? `<img src="${esc(variant(pics[k], "web"))}" alt="${esc(altFor(p))}${pics.length > 1 ? " — photo " + (k + 1) + " of " + pics.length : ""}">` : `<div class="ph" data-slot="Photos coming soon">${CACTUS_SVG}</div>`;
     document.querySelectorAll(".qv-thumbs button").forEach((b, j) => b.classList.toggle("on", j === k));
   };
-  $("#qvThumbs").innerHTML = pics.length > 1 ? pics.map((u, k) => `<button data-qvpic="${k}" aria-label="Photo ${k + 1}"><img src="${esc(variant(u, "thumb"))}" alt=""></button>`).join("") : "";
+  $("#qvThumbs").innerHTML = (pics.length > 1 || p.spin ? pics.map((u, k) => `<button data-qvpic="${k}" aria-label="Photo ${k + 1}"><img src="${esc(variant(u, "thumb"))}" alt=""></button>`).join("") : "") + (p.spin ? spinThumb() : "");
   document.querySelectorAll(".qv-arrow").forEach((a) => a.remove());
   if (pics.length > 1) $(".qv-media").insertAdjacentHTML("beforeend", `<button class="qv-arrow prev" data-qvnav="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button class="qv-arrow next" data-qvnav="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>`);
-  qvProduct.show = show; show(0);
+  qvProduct.show = show;
+  if (p.spin) showSpin($("#qvMain"), p); else show(0);
   $("#qv").classList.add("on"); $("#qv").setAttribute("aria-hidden", "false");
   lockPage(true);
   $(".qv").focus();
@@ -822,6 +859,7 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.qvpic !== undefined && qvProduct) qvProduct.show(+t.dataset.qvpic);
   else if (t.closest("[data-qvnav]") && qvProduct) { const n = qvProduct.images.length; qvProduct.show((qvProduct.cur + +t.closest("[data-qvnav]").dataset.qvnav + n) % n); }
   else if (t.dataset.plantpic !== undefined && plantCurrent) plantCurrent.show(+t.dataset.plantpic);
+  else if (t.closest("[data-spinview]")) { if (t.closest("#qv") && qvProduct) showSpin($("#qvMain"), qvProduct); else if (plantCurrent) showSpin($("#plantMain"), plantCurrent, banner(plantCurrent)); }
   else if (t.id === "qvAdd" && qvProduct) {
     addToCart(qvProduct.id, 1);
     const b = $("#qvAdd"); b.textContent = "Added ✓"; setTimeout(() => { if (qvProduct) b.textContent = addLabel(); }, 1400);
@@ -956,8 +994,9 @@ function renderPlantPage() {
     $("#plantMain").innerHTML = (bn ? `<span class="banner ${bn[0]}">${bn[1]}</span>` : "") + (pics[k] ? `<img src="${esc(variant(pics[k], "web"))}" alt="${esc(altFor(p))}${pics.length > 1 ? " — photo " + (k + 1) + " of " + pics.length : ""}">` : `<div class="ph" data-slot="Photos coming soon">${CACTUS_SVG}</div>`);
     document.querySelectorAll("#plantThumbs button").forEach((b, j) => b.classList.toggle("on", j === k));
   };
-  $("#plantThumbs").innerHTML = pics.length > 1 ? pics.map((u, k) => `<button data-plantpic="${k}" aria-label="Photo ${k + 1}"><img src="${esc(variant(u, "thumb"))}" alt=""></button>`).join("") : "";
-  plantCurrent.show = show; show(0);
+  $("#plantThumbs").innerHTML = (pics.length > 1 || p.spin ? pics.map((u, k) => `<button data-plantpic="${k}" aria-label="Photo ${k + 1}"><img src="${esc(variant(u, "thumb"))}" alt=""></button>`).join("") : "") + (p.spin ? spinThumb() : "");
+  plantCurrent.show = show;
+  if (p.spin) showSpin($("#plantMain"), p, bn); else show(0);
   const oldLd = document.getElementById("plantld"); if (oldLd) oldLd.remove();
   const ld = document.createElement("script");
   ld.type = "application/ld+json"; ld.id = "plantld";

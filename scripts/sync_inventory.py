@@ -36,7 +36,8 @@ def other_kind(row, idx):
     c = key(row[idx["category"]]) if "category" in idx and idx["category"] < len(row) else ""
     return "Candles" if re.fullmatch(r"candles?", c) else "Pots" if re.fullmatch(r"(pots?|planters?|saucers?)", c) else ""
 PHOTO_NUM = re.compile(r"(?<!\d)\d{6}(?!\d)")
-COLS = ["sku", "name", "genus", "category", "price", "sale_price", "status", "stock", "size", "ship_size", "description", "image"]
+SPIN_KEY = re.compile(r"\d{6}spin\d{1,2}x[12]")
+COLS = ["sku", "name", "genus", "category", "price", "sale_price", "status", "stock", "size", "ship_size", "description", "image", "spin"]
 MAX_ROWS = 3000
 
 norm = lambda s: re.sub(r"[^a-z0-9/ ]+", "", str(s or "").strip().lower())
@@ -221,7 +222,8 @@ def main():
     # Photos taken in the plant app are named by number (000001.jpg) and listed in the sheet's Photos column.
     # They belong only to the plant that lists them, so they are kept out of the name matching.
     numbered = {k: v for k, v in photos.items() if PHOTO_NUM.fullmatch(k)}
-    by_name = {k: v for k, v in photos.items() if k not in numbered}
+    spins = {k[:6]: (k, v) for k, v in photos.items() if SPIN_KEY.fullmatch(k)}      # 360° views from the plant app
+    by_name = {k: v for k, v in photos.items() if k not in numbered and not SPIN_KEY.fullmatch(k)}
     plist = []
     for row in rows:
         if not row or idx["name"] >= len(row): continue
@@ -246,6 +248,8 @@ def main():
         g = lambda f: row[idx[f]] if f in idx and idx[f] < len(row) else None
         nums = [n for n in dict.fromkeys(PHOTO_NUM.findall(str(g("photos") or ""))) if n in numbered][:20]
         own = [(0, numbered[n], n) for n in nums]
+        spin = next((spins[n] for n in dict.fromkeys(PHOTO_NUM.findall(str(g("photos") or ""))) if n in spins), None)   # the newest listed 360° view
+        if spin: claimed.add(spin[0])
         price = num(g("price"))
         ex = extras.get(key(name), {})
         kind = other_kind(row, idx)   # "Pots" / "Candles", or "" for a plant
@@ -258,14 +262,14 @@ def main():
         out.append({"sku": sku, "name": name, "genus": genus, "category": kind or ex.get("category") or genus or "Plants",
                     "price": ("%g" % price) if price else "", "sale_price": ex.get("sale_price", ""),
                     "status": ex.get("status") or "In Stock", "stock": stock_val(g("stock")),
-                    "size": ex.get("size", ""), "ship_size": (lambda v: v if v in ("small", "medium", "large") else "")(shipclass(g("ship_size")) or ship_sizes.get(key(name), "")), "description": ex.get("description") or ("" if kind else (gdesc.get(key(genus), "") or ai_description(name, genus, cache))), "image": "|".join(p for _, p, _ in own + ([] if kind else matched.get(pn, []))) or ex.get("image", "")})
+                    "size": ex.get("size", ""), "ship_size": (lambda v: v if v in ("small", "medium", "large") else "")(shipclass(g("ship_size")) or ship_sizes.get(key(name), "")), "description": ex.get("description") or ("" if kind else (gdesc.get(key(genus), "") or ai_description(name, genus, cache))), "image": "|".join(p for _, p, _ in own + ([] if kind else matched.get(pn, []))) or ex.get("image", ""), "spin": spin[1] if spin else ""})
         for _, _, fk in own + ([] if kind else matched.get(pn, [])): claimed.add(fk)
         if len(out) >= MAX_ROWS: break
     if not out: sys.exit("No plants found; leaving inventory.csv unchanged")
     print(f"sheet '{title}': {len(out)} plants, total stock {sum(int(r['stock'] or 0) for r in out)} ({sum(1 for r in out if r['image'])} with photos, {sum(1 for r in out if not r['price'])} without a price)")
     # app photos (000001...) that no plant lists right now (taken off with ✕, or the plant is sold out) simply stop
     # showing; their cleaned copy is kept, so they are not made again (the background step is slow) if they come back
-    loose = sorted(k for k in set(photos) - claimed if not PHOTO_NUM.fullmatch(k))
+    loose = sorted(k for k in set(photos) - claimed if not PHOTO_NUM.fullmatch(k) and not SPIN_KEY.fullmatch(k))
     if loose: print("photos that match no plant name (removed from the site):", ", ".join(loose[:15]))
     if loose and not dry and len(claimed) > 0:
         # A photo whose plant is gone from the sheet (or has 0 in stock) is deleted from the site. (Dropbox is untouched.)

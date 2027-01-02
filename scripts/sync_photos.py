@@ -49,7 +49,28 @@ def fetch_zip(url):
     if buf.read(2) != b"PK": sys.exit("Downloaded folder is not a zip (check the share link permissions)")
     buf.seek(0); return buf
 
+SPIN_KEY = re.compile(r"(\d{6})spin(\d{1,2})x([12])")
+SPINS = ROOT / "assets/spins"
+def out_path(key):
+    """where the finished picture for this key lives (a 360° view has its own folder)"""
+    m = SPIN_KEY.fullmatch(key)
+    return SPINS / f"{m.group(1)}-{m.group(2)}x{m.group(3)}.webp" if m else PHOTOS / f"photo-{key}.jpg"
+def site_path(key):
+    return str(out_path(key).relative_to(ROOT)).replace("\\", "/")
+
+def save_spin(im, key):
+    """a 360° view from the plant app (its frames in one picture): cleaned and put on the studio background"""
+    m = SPIN_KEY.fullmatch(key)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from studio_bg import spin
+    out = spin(im, int(m.group(2)), int(m.group(3)))
+    if out is None: raise ValueError("no plant found in the video frames")
+    SPINS.mkdir(parents=True, exist_ok=True)
+    clean = Image.frombytes("RGB", out.size, out.tobytes())          # fresh image: no metadata at all
+    clean.save(out_path(key), "WEBP", quality=72, method=6)
+
 def save_all(im, key):
+    if SPIN_KEY.fullmatch(key): return save_spin(im, key)
     im = ImageOps.exif_transpose(im).convert("RGB")
     if re.fullmatch(r"\d{6}", key):   # taken in the plant app: put the plant on a smooth warm-white background (the plant itself is untouched)
         try:
@@ -94,7 +115,7 @@ def main():
             seen[key] = name
             labels[key] = stem
             new_manifest[key] = h
-            if manifest.get(key) == h and (PHOTOS / f"photo-{key}.jpg").exists(): continue
+            if manifest.get(key) == h and out_path(key).exists(): continue
             try:
                 with Image.open(io.BytesIO(data)) as im: save_all(im, key)
                 done += 1
@@ -113,13 +134,13 @@ def main():
             for f in (PHOTOS / f"photo-{key}.jpg", PHOTOS / "web" / f"photo-{key}.webp", PHOTOS / "thumb" / f"photo-{key}.webp"):
                 if f.exists(): f.unlink()
             replaced += 1
-        elif (PHOTOS / f"photo-{key}.jpg").exists():
+        elif out_path(key).exists():
             new_manifest[key] = manifest[key]; labels.setdefault(key, old_labels.get(key, key)); kept += 1
     MANIFEST.write_text(json.dumps(new_manifest, indent=0, sort_keys=True))
     (ROOT / "data/photos_labels.json").write_text(json.dumps({k: labels.get(k, k) for k in new_manifest}, indent=0, sort_keys=True, ensure_ascii=False))
     with open(OUTCSV, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n"); w.writerow(["key", "image"])
-        for k in sorted(new_manifest): w.writerow([k, f"assets/photos/photo-{k}.jpg"])
+        for k in sorted(new_manifest): w.writerow([k, site_path(k)])
     print(f"photos: {len(new_manifest)} on the site ({kept} no longer in Dropbox, kept; {replaced} renamed, old copy deleted), {done} new/updated")
     if skipped: print("skipped (not a photo):", ", ".join(skipped[:10]))
     if bad: print("could not use:", "; ".join(bad[:10]))

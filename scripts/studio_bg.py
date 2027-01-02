@@ -180,6 +180,54 @@ def studio(im):
     out.paste(plant, (x, y), pmask)
     return out
 
+def spin(sheet, n, rings, cols=6):
+    """A 360° view from the plant app: 'sheet' holds n*rings video frames in rows of 6 (ring 1 = level, ring 2 = a
+    bit higher). Every frame gets the same studio background, faint shadow and the SAME framing (so the plant turns
+    in place instead of jumping about). Returns one picture with all frames side by side (n across, one row per ring),
+    or None if the frames can't be used."""
+    _rembg()
+    import numpy as np
+    from scipy import ndimage
+    sheet = sheet.convert("RGB"); total = n * rings; rows = -(-total // cols)
+    fw, fh = sheet.width // cols, sheet.height // rows
+    if fw < 50 or fh < 50: return None
+    frames = [sheet.crop(((i % cols) * fw, (i // cols) * fh, (i % cols + 1) * fw, (i // cols + 1) * fh)) for i in range(total)]
+    masks = []
+    for f in frames:
+        m = np.asarray(_mask(f)).astype(float)
+        solid = ndimage.binary_fill_holes(m > 128)
+        masks.append(np.maximum(m, solid * 255.0).clip(0, 255).astype("uint8"))
+    good = [m for m in masks if 0.01 < (m > 128).mean() < 0.92]
+    if len(good) < total * 0.7: return None
+    union = np.zeros_like(masks[0], bool)
+    for m in good: union |= m > 128
+    ys, xs = np.nonzero(union)
+    bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    bw, bh = bx1 - bx0, by1 - by0
+    H = 600; W = 480
+    sc = min(H * 0.84 / bh, W * 0.90 / bw)
+    pw, ph = max(1, int(bw * sc)), max(1, int(bh * sc))
+    x, y = (W - pw) // 2, int(H * 0.925) - ph
+    y = max(int(H * 0.04), y)
+    bg = _background(W, H)
+    out = Image.new("RGB", (W * n, H * rings))
+    for i, (f, m) in enumerate(zip(frames, masks)):
+        plant = f.crop((bx0, by0, bx1, by1)).resize((pw, ph), Image.LANCZOS)
+        pm = Image.fromarray(m, "L").crop((bx0, by0, bx1, by1)).resize((pw, ph), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.5))
+        img = bg.copy()
+        pa = np.asarray(pm) > 128; rws = np.nonzero(pa.any(axis=1))[0]
+        if len(rws):
+            last = rws[-1]; band = pa[max(0, last - max(3, ph // 25)):last + 1].any(axis=0); cl = np.nonzero(band)[0]
+            if len(cl):
+                x0, x1, fy = x + cl[0], x + cl[-1], y + last; ww = float(x1 - x0)
+                sh = Image.new("L", (W, H), 0)
+                ImageDraw.Draw(sh).ellipse([x0 - ww * 0.06, fy - ww * 0.045, x1 + ww * 0.06, fy + ww * 0.06], fill=105)
+                sh = sh.filter(ImageFilter.GaussianBlur(max(3.0, ww * 0.055)))
+                img = Image.composite(Image.new("RGB", (W, H), (150, 134, 122)), img, sh)
+        img.paste(plant, (x, y), pm)
+        out.paste(img, ((i % n) * W, (i // n) * H))
+    return out
+
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]
     with Image.open(src) as im: r = studio(im)
