@@ -12,6 +12,7 @@ import subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 REMBG = "rembg[cpu]==2.0.100"        # installed only when a new photo needs it, so normal runs stay quick
+REMOVE_TAGS = False   # name tags are taken out by hand before the photo; True turns the automatic removal back on
 MODEL = "birefnet-general"          # the most careful cut-out (clear pots, spines, thin leaves)
 # warm studio grey-beige like the example photo: a little deeper at the top corners, lighter toward the floor
 TOP, MID, BOTTOM = (178, 164, 153), (196, 182, 172), (221, 207, 198)
@@ -118,8 +119,10 @@ def studio(im):
     sizes = np.bincount(lab.ravel())[1:]
     if sizes.max() < 0.9 * sizes.sum(): return None
     # take out the plant's name tag: paint over it from what is around it, then cut the plant out again
-    try: tag = _find_tag(small, mask)
-    except Exception as e: print("name tag not checked:", type(e).__name__); tag = None
+    tag = None
+    if REMOVE_TAGS:
+        try: tag = _find_tag(small, mask)
+        except Exception as e: print("name tag not checked:", type(e).__name__); tag = None
     if tag is not None:
         import cv2
         fixed = cv2.inpaint(np.asarray(small)[:, :, ::-1].copy(), tag, 7, cv2.INPAINT_TELEA)[:, :, ::-1]
