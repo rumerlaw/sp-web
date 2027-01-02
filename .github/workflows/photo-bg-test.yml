@@ -34,4 +34,4 @@ jobs:
           grep spin data/photos.csv || true
       - run: |
           git config user.name test; git config user.email test@example.com
-          git checkout -q --orphan photo-bg-out && git rm -rq --cached . && git add out && git commit -qm out && git push -qf origin photo-bg-out
+          git add -f out && git commit -qm out && git push -qf origin HEAD:photo-bg-out
